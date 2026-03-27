@@ -1,23 +1,24 @@
 export default class VirtualList {
-  constructor({ container, itemHeight = 40, renderItem }) {
-    if (!container) {
-      throw new Error("VirtualList requires a container");
-    }
+  constructor({ container, itemHeight = 40, createItem, updateItem }) {
+    if (!container) throw new Error("VirtualList requires a container");
 
     this.container = container;
     this.itemHeight = itemHeight;
-    this.renderItem = renderItem;
+
+    this.createItem = createItem;
+    this.updateItem = updateItem;
 
     this.data = [];
 
     this.viewportHeight = this.container.clientHeight;
+    this.visibleCount = Math.ceil(this.viewportHeight / this.itemHeight) + 2;
 
     this.startIndex = 0;
-    this.endIndex = 0;
 
-    this.visibleCount = Math.ceil(this.viewportHeight / this.itemHeight);
+    this.pool = [];
+    this.rafId = null;
 
-    this.scrollTop = 0;
+    this.onRender = null;
 
     this.init();
   }
@@ -32,50 +33,107 @@ export default class VirtualList {
     this.container.appendChild(this.inner);
 
     this.container.addEventListener("scroll", () => {
-      this.onScroll();
+      this.handleScroll();
     });
   }
 
   setData(data) {
     this.data = data;
-    this.totalHeight = this.data.length * this.itemHeight;
 
+    this.totalHeight = this.data.length * this.itemHeight;
     this.inner.style.height = `${this.totalHeight}px`;
 
+    this.createPool();
     this.render();
   }
 
-  onScroll() {
-    this.scrollTop = this.container.scrollTop;
+  /* -------- Create pool ONCE -------- */
 
-    const newStartIndex = Math.floor(this.scrollTop / this.itemHeight);
+  createPool() {
+    this.inner.innerHTML = "";
+    this.pool = [];
 
-    if (newStartIndex !== this.startIndex) {
-      this.startIndex = newStartIndex;
-      this.render();
+    for (let i = 0; i < this.visibleCount; i++) {
+      const wrapper = document.createElement("div");
+
+      wrapper.style.position = "absolute";
+      wrapper.style.left = "0";
+      wrapper.style.right = "0";
+      wrapper.style.height = `${this.itemHeight}px`;
+      wrapper.style.willChange = "transform";
+
+      const content = this.createItem();
+
+      wrapper.appendChild(content);
+
+      this.inner.appendChild(wrapper);
+
+      this.pool.push({
+        wrapper,
+        content,
+      });
     }
   }
 
+  /* -------- Scroll (rAF) -------- */
+
+  handleScroll() {
+    if (this.rafId) return;
+
+    this.rafId = requestAnimationFrame(() => {
+      this.rafId = null;
+
+      const scrollTop = this.container.scrollTop;
+
+      const newStartIndex = Math.floor(scrollTop / this.itemHeight);
+
+      if (newStartIndex !== this.startIndex) {
+        this.startIndex = newStartIndex;
+        this.render();
+      }
+    });
+  }
+
+  /* -------- Render (in-place updates) -------- */
+
   render() {
-    this.endIndex = Math.min(
-      this.startIndex + this.visibleCount + 1,
+    const t0 = performance.now();
+
+    const endIndex = Math.min(
+      this.startIndex + this.visibleCount,
       this.data.length,
     );
 
-    this.inner.innerHTML = "";
+    for (let i = 0; i < this.pool.length; i++) {
+      const dataIndex = this.startIndex + i;
+      const { wrapper, content } = this.pool[i];
 
-    for (let i = this.startIndex; i < this.endIndex; i++) {
-      const item = this.data[i];
+      if (dataIndex >= this.data.length) {
+        wrapper.style.display = "none";
+        continue;
+      }
 
-      const el = this.renderItem(item, i);
+      const item = this.data[dataIndex];
 
-      el.style.position = "absolute";
-      el.style.top = `${i * this.itemHeight}px`;
-      el.style.height = `${this.itemHeight}px`;
-      el.style.left = "0";
-      el.style.right = "0";
+      /* -------- UPDATE IN PLACE -------- */
+      this.updateItem(content, item, dataIndex);
 
-      this.inner.appendChild(el);
+      wrapper.style.display = "block";
+
+      /* -------- Position -------- */
+      wrapper.style.transform = `translateY(${dataIndex * this.itemHeight}px)`;
+    }
+
+    const t1 = performance.now();
+    const renderTime = t1 - t0;
+
+    if (this.onRender) {
+      this.onRender({
+        startIndex: this.startIndex,
+        endIndex,
+        visibleCount: this.visibleCount,
+        renderTime,
+      });
     }
   }
 }

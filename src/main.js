@@ -1,28 +1,107 @@
 import VirtualList from "./core/VirtualList.js";
 import { generateDataset } from "./utils/dataGenerator.js";
+import { processData } from "./utils/dataProcessor.js";
+import { createControls } from "./ui/components/SearchBar.js";
+import { createStatsPanel } from "./ui/components/StatsPanel.js";
+import { createVirtualTable } from "./ui/components/VirtualTable.js";
 
-const container = document.getElementById("app");
+const root = document.getElementById("app");
+
+/* -------- Stats Panel -------- */
+
+const statsPanel = createStatsPanel();
+root.appendChild(statsPanel);
+
+/* -------- Controls -------- */
+
+let controlsState = {
+  query: "",
+  type: "ALL",
+  sort: "NEWEST",
+};
+
+const controls = createControls({
+  onChange: (next) => {
+    controlsState = next;
+    update();
+  },
+});
+
+root.appendChild(controls);
+
+/* -------- List -------- */
 
 const listContainer = document.createElement("div");
 listContainer.style.height = "500px";
 listContainer.style.border = "1px solid #ccc";
 
-container.appendChild(listContainer);
+root.appendChild(listContainer);
 
 const data = generateDataset(10000);
 
 const list = new VirtualList({
   container: listContainer,
   itemHeight: 40,
-  renderItem: (item) => {
+
+  /* -------- Create ONCE -------- */
+  createItem: () => {
     const el = document.createElement("div");
 
-    el.textContent = `${item.type} | ${item.service} | ${item.message}`;
     el.style.padding = "8px";
     el.style.borderBottom = "1px solid #eee";
 
+    const text = document.createElement("span");
+    el.appendChild(text);
+
     return el;
+  },
+
+  /* -------- Update MANY TIMES -------- */
+  updateItem: (el, item) => {
+    el.firstChild.textContent = `${item.type} | ${item.service} | ${item.message}`;
   },
 });
 
-list.setData(data);
+/* -------- Render stats hook -------- */
+
+list.onRender = ({ renderTime }) => {
+  statsPanel.update({
+    total: data.length,
+    filtered: currentFilteredCount,
+    renderTime,
+  });
+};
+
+const tableContainer = document.createElement("div");
+root.appendChild(tableContainer);
+
+const columns = [
+  { key: "timestamp", label: "Time", width: 160 },
+  { key: "type", label: "Type", width: 80 },
+  { key: "service", label: "Service", width: 160 },
+  { key: "message", label: "Message", flex: 1 },
+  { key: "duration", label: "Duration", width: 100 },
+  { key: "status", label: "Status", width: 100 },
+];
+
+const table = createVirtualTable({
+  container: tableContainer,
+  columns,
+  data: [],
+});
+
+/* -------- Update Flow -------- */
+
+let currentFilteredCount = data.length;
+
+function update() {
+  const processed = processData(data, controlsState);
+
+  currentFilteredCount = processed.length;
+
+  list.setData(processed);
+}
+
+/* -------- Init -------- */
+
+update();
