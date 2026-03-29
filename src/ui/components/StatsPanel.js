@@ -8,7 +8,7 @@ export function createStatsPanel() {
 
   el.append(totalEl, filteredEl, renderEl);
 
-  function render({ total, filtered, renderTime }) {
+  function render({ total = 0, filtered = 0, renderTime = 0 }) {
     totalEl.textContent = `Total: ${total}`;
     filteredEl.textContent = `Filtered: ${filtered}`;
     renderEl.textContent = `Render: ${renderTime.toFixed(2)} ms`;

@@ -1,0 +1,63 @@
+/* ─── Design Tokens ───────────────────────────────────── */
+
+:root {
+  --bg: #0b0c0f;
+  --bg-2: #0f1117;
+  --bg-3: #161920;
+  --bg-hover: #1a1e28;
+  --border: #1e2230;
+  --border-hi: #2b3045;
+  --accent: #e2ff5a;
+  --accent-dim: rgba(226, 255, 90, 0.09);
+  --accent-dim-2: rgba(226, 255, 90, 0.04);
+  --text: #e6e9f2;
+  --text-mid: #7e8799;
+  --text-muted: #3f4559;
+
+  /* Log level colours */
+  --info: #60a5fa;
+  --info-bg: rgba(96, 165, 250, 0.07);
+  --warn: #f59e0b;
+  --warn-bg: rgba(245, 158, 11, 0.07);
+  --error: #f87171;
+  --error-bg: rgba(248, 113, 113, 0.07);
+
+  --font-mono: "DM Mono", monospace;
+  --font-display: "Syne", sans-serif;
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --radius: 4px;
+  --radius-lg: 7px;
+}
+
+/* ─── Reset ───────────────────────────────────────────── */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.5;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+button,
+input,
+select,
+option {
+  font-family: var(--font-mono);
+}

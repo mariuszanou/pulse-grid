@@ -1,7 +1,24 @@
 import VirtualList from "../../core/VirtualList.js";
 
-export function createVirtualTable({ container, columns, data = [] }) {
+export function createVirtualTable({
+  container,
+  columns,
+  data = [],
+  onSortChange,
+}) {
   container.className = "vt";
+
+  let sortState = {
+    key: null,
+    direction: "asc",
+  };
+
+  /* -------- Wrapper (for horizontal scroll sync) -------- */
+
+  const wrapper = document.createElement("div");
+  wrapper.className = "vt__wrapper";
+
+  container.appendChild(wrapper);
 
   /* -------- Header -------- */
 
@@ -15,17 +32,42 @@ export function createVirtualTable({ container, columns, data = [] }) {
 
     applyColumnStyle(cell, col);
 
+    if (col.sortable) {
+      cell.classList.add("is-sortable");
+
+      cell.addEventListener("click", () => {
+        if (sortState.key === col.key) {
+          sortState.direction = sortState.direction === "asc" ? "desc" : "asc";
+        } else {
+          sortState.key = col.key;
+          sortState.direction = "asc";
+        }
+
+        updateSortIndicators();
+
+        if (onSortChange) {
+          onSortChange({ ...sortState });
+        }
+      });
+    }
+
     header.appendChild(cell);
   });
 
-  container.appendChild(header);
+  wrapper.appendChild(header);
 
   /* -------- Body -------- */
 
   const body = document.createElement("div");
   body.className = "vt__body";
 
-  container.appendChild(body);
+  wrapper.appendChild(body);
+
+  /* -------- Scroll Sync -------- */
+
+  body.addEventListener("scroll", () => {
+    header.scrollLeft = body.scrollLeft;
+  });
 
   /* -------- Virtual List -------- */
 
@@ -52,6 +94,10 @@ export function createVirtualTable({ container, columns, data = [] }) {
     updateItem: (row, item) => {
       const cells = row.children;
 
+      // Expose type + status as data attributes so CSS can color rows
+      if (item.type) row.dataset.type = item.type;
+      if (item.status) row.dataset.status = item.status;
+
       columns.forEach((col, i) => {
         let value = item[col.key];
 
@@ -70,8 +116,32 @@ export function createVirtualTable({ container, columns, data = [] }) {
 
   list.setData(data);
 
+  /* -------- Helpers -------- */
+
+  function updateSortIndicators() {
+    const headerCells = header.children;
+
+    columns.forEach((col, i) => {
+      const cell = headerCells[i];
+
+      cell.classList.remove("is-sorted-asc", "is-sorted-desc");
+
+      if (sortState.key === col.key) {
+        cell.classList.add(
+          sortState.direction === "asc" ? "is-sorted-asc" : "is-sorted-desc",
+        );
+      }
+    });
+  }
+
   return {
     setData: (newData) => list.setData(newData),
+    getSort: () => sortState,
+
+    /* 🔥 expose for stats */
+    onRender: (cb) => {
+      list.onRender = cb;
+    },
   };
 }
 

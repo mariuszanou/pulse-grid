@@ -3,19 +3,1187 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>PulseGrid</title>
-
+    <title>PulseGrid — Project</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Syne:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Syne:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <!-- <link rel="stylesheet" href="./styles/base.css" />-->
-    <link rel="stylesheet" href="./styles/app.css" />
+    <style>
+      /* ─── Design Tokens ─────────────────────────────── */
+      :root {
+        --bg: #0b0c0f;
+        --bg-2: #111318;
+        --bg-3: #181b22;
+        --border: #1f2330;
+        --border-hi: #2e3347;
+        --accent: #e2ff5a;
+        --accent-dim: rgba(226, 255, 90, 0.1);
+        --accent-dim-2: rgba(226, 255, 90, 0.05);
+        --info: #60a5fa;
+        --info-bg: rgba(96, 165, 250, 0.08);
+        --warn: #f59e0b;
+        --warn-bg: rgba(245, 158, 11, 0.08);
+        --err: #f87171;
+        --err-bg: rgba(248, 113, 113, 0.08);
+        --text: #e8eaf0;
+        --text-mid: #9098a8;
+        --text-muted: #5c6070;
+        --font: "DM Mono", monospace;
+        --display: "Syne", sans-serif;
+        --ease: cubic-bezier(0.4, 0, 0.2, 1);
+        --ease-out: cubic-bezier(0, 0, 0.2, 1);
+      }
+
+      /* ─── Reset ─────────────────────────────────────── */
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html {
+        font-family: var(--font);
+        font-size: 14px;
+        line-height: 1.6;
+        background: var(--bg);
+        color: var(--text);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body {
+        min-height: 100vh;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      /* ─── Page Layout ────────────────────────────────── */
+      .page {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 80px 24px 120px;
+      }
+
+      /* ─── Nav ────────────────────────────────────────── */
+      .nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 80px;
+        opacity: 0;
+        animation: fade-up 0.5s var(--ease-out) 0.05s forwards;
+      }
+
+      .nav__back {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--text-muted);
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        transition: color 0.2s var(--ease);
+      }
+      .nav__back:hover {
+        color: var(--accent);
+      }
+      .nav__back svg {
+        transition: transform 0.2s var(--ease);
+      }
+      .nav__back:hover svg {
+        transform: translateX(-3px);
+      }
+
+      .nav__index {
+        font-size: 11px;
+        color: var(--text-muted);
+        letter-spacing: 0.1em;
+      }
+      .nav__index span {
+        color: var(--accent);
+      }
+
+      /* ─── Header ─────────────────────────────────────── */
+      .header {
+        margin-bottom: 56px;
+        opacity: 0;
+        animation: fade-up 0.6s var(--ease-out) 0.1s forwards;
+      }
+
+      .header__eyebrow {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+
+      .tag {
+        font-size: 10px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        padding: 4px 10px;
+        border-radius: 2px;
+        font-weight: 500;
+      }
+      .tag--project {
+        background: var(--accent-dim);
+        color: var(--accent);
+        border: 1px solid rgba(226, 255, 90, 0.2);
+      }
+      .tag--year {
+        background: transparent;
+        color: var(--text-muted);
+        border: 1px solid var(--border-hi);
+      }
+      .tag--perf {
+        background: rgba(96, 165, 250, 0.08);
+        color: #60a5fa;
+        border: 1px solid rgba(96, 165, 250, 0.2);
+      }
+
+      .header__title {
+        font-family: var(--display);
+        font-size: clamp(40px, 7vw, 68px);
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.03em;
+        margin-bottom: 18px;
+      }
+      .header__title .accent {
+        color: var(--accent);
+      }
+
+      .header__subtitle {
+        font-family: var(--font);
+        font-size: 13px;
+        color: var(--text-mid);
+        max-width: 520px;
+        line-height: 1.75;
+        font-weight: 300;
+        font-style: italic;
+      }
+
+      /* ─── Hero Preview ───────────────────────────────── */
+      .hero-preview {
+        margin-bottom: 56px;
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        overflow: hidden;
+        background: var(--bg-2);
+        opacity: 0;
+        animation: fade-up 0.6s var(--ease-out) 0.2s forwards;
+      }
+
+      .hero-preview__bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 16px;
+        background: var(--bg-3);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+      }
+      .dot--red {
+        background: #ff5f57;
+      }
+      .dot--yellow {
+        background: #febc2e;
+      }
+      .dot--green {
+        background: #28c840;
+      }
+
+      .hero-preview__url {
+        margin-left: 8px;
+        font-size: 11px;
+        color: var(--text-muted);
+        letter-spacing: 0.04em;
+      }
+
+      .hero-preview__body {
+        padding: 20px 20px 16px;
+      }
+
+      /* ─── PulseGrid Mock UI ──────────────────────────── */
+      .pg-mock {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        font-family: var(--font);
+      }
+
+      /* Wordmark row */
+      .pg-mock__wordmark {
+        font-family: var(--display);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--accent);
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      /* Stats strip */
+      .pg-mock__stats {
+        display: flex;
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        overflow: hidden;
+        background: var(--bg-3);
+      }
+      .pg-mock__stat {
+        flex: 1;
+        padding: 10px 14px;
+        border-right: 1px solid var(--border);
+        font-size: 10px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+      }
+      .pg-mock__stat:last-child {
+        border-right: none;
+        color: var(--accent);
+        background: var(--accent-dim-2);
+      }
+      .pg-mock__stat span {
+        display: block;
+        font-size: 18px;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+        color: var(--text);
+        margin-bottom: 2px;
+      }
+      .pg-mock__stat:last-child span {
+        color: var(--accent);
+      }
+
+      /* Controls row */
+      .pg-mock__controls {
+        display: flex;
+        gap: 8px;
+      }
+      .pg-mock__input {
+        flex: 1;
+        padding: 8px 12px;
+        background: var(--bg-3);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        font-family: var(--font);
+        font-size: 10px;
+        color: var(--text-muted);
+        font-style: italic;
+      }
+      .pg-mock__select {
+        padding: 8px 12px;
+        background: var(--bg-3);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        font-family: var(--font);
+        font-size: 10px;
+        color: var(--text-muted);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      /* Virtual table mock */
+      .pg-mock__table {
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        overflow: hidden;
+        background: var(--bg-3);
+      }
+      .pg-mock__thead {
+        display: flex;
+        border-bottom: 1px solid var(--border);
+        background: var(--bg);
+      }
+      .pg-mock__th {
+        flex: 1;
+        padding: 8px 10px;
+        font-size: 9px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        border-right: 1px solid var(--border);
+      }
+      .pg-mock__th:last-child {
+        border-right: none;
+      }
+      .pg-mock__th.w-sm {
+        flex: 0 0 70px;
+      }
+      .pg-mock__th.w-md {
+        flex: 0 0 120px;
+      }
+      .pg-mock__th.w-lg {
+        flex: 0 0 130px;
+      }
+
+      .pg-mock__tbody {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .pg-mock__row {
+        display: flex;
+        align-items: center;
+        border-bottom: 1px solid var(--border);
+        height: 32px;
+      }
+      .pg-mock__row:last-child {
+        border-bottom: none;
+      }
+
+      .pg-mock__td {
+        flex: 1;
+        padding: 0 10px;
+        font-size: 10px;
+        color: var(--text-mid);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        border-right: 1px solid var(--border);
+      }
+      .pg-mock__td:last-child {
+        border-right: none;
+      }
+      .pg-mock__td.w-sm {
+        flex: 0 0 70px;
+      }
+      .pg-mock__td.w-md {
+        flex: 0 0 120px;
+      }
+      .pg-mock__td.w-lg {
+        flex: 0 0 130px;
+      }
+
+      /* Time col */
+      .pg-mock__td.t-time {
+        color: var(--text-muted);
+        font-size: 9px;
+      }
+
+      /* Type badges */
+      .pg-mock__td.t-info {
+        color: var(--info);
+      }
+      .pg-mock__td.t-warn {
+        color: var(--warn);
+      }
+      .pg-mock__td.t-error {
+        color: var(--err);
+      }
+
+      /* Row level tints */
+      .pg-mock__row.r-info {
+        background: var(--info-bg);
+      }
+      .pg-mock__row.r-warn {
+        background: var(--warn-bg);
+      }
+      .pg-mock__row.r-error {
+        background: var(--err-bg);
+      }
+
+      /* Duration */
+      .pg-mock__td.t-dur {
+        color: var(--text-muted);
+        text-align: right;
+        font-size: 9px;
+      }
+
+      /* Status */
+      .pg-mock__td.t-ok {
+        color: #34d399;
+      }
+      .pg-mock__td.t-fail {
+        color: var(--err);
+      }
+
+      /* Virtual scroll indicator */
+      .pg-mock__vscroll {
+        text-align: center;
+        padding: 8px;
+        font-size: 9px;
+        color: var(--text-muted);
+        letter-spacing: 0.08em;
+        font-style: italic;
+        border-top: 1px solid var(--border);
+      }
+
+      /* ─── Section Divider ────────────────────────────── */
+      .section-divider {
+        height: 1px;
+        background: var(--border);
+        margin: 48px 0;
+        opacity: 0;
+        animation: fade-in 0.5s var(--ease-out) 0.4s forwards;
+      }
+
+      /* ─── Two-col ────────────────────────────────────── */
+      .two-col {
+        display: grid;
+        grid-template-columns: 200px 1fr;
+        gap: 32px 48px;
+        opacity: 0;
+        animation: fade-up 0.6s var(--ease-out) 0.3s forwards;
+      }
+
+      .col-label {
+        font-size: 11px;
+        color: var(--text-muted);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        padding-top: 2px;
+      }
+
+      .col-content {
+        font-size: 13px;
+        color: var(--text-mid);
+        line-height: 1.75;
+        font-weight: 300;
+      }
+      .col-content p + p {
+        margin-top: 12px;
+      }
+      .col-content strong {
+        color: var(--text);
+        font-weight: 500;
+      }
+      .col-content code {
+        font-family: var(--font);
+        font-size: 11px;
+        background: var(--bg-3);
+        border: 1px solid var(--border);
+        border-radius: 3px;
+        padding: 1px 6px;
+        color: var(--accent);
+      }
+
+      /* ─── Tech Stack Pills ───────────────────────────── */
+      .tech-stack {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 4px;
+      }
+
+      .tech-pill {
+        font-size: 11px;
+        padding: 5px 12px;
+        border: 1px solid var(--border-hi);
+        border-radius: 3px;
+        color: var(--text-mid);
+        letter-spacing: 0.05em;
+        transition: all 0.2s var(--ease);
+        cursor: default;
+      }
+      .tech-pill:hover {
+        border-color: rgba(226, 255, 90, 0.3);
+        color: var(--accent);
+        background: var(--accent-dim-2);
+      }
+      .tech-pill.core {
+        border-color: rgba(226, 255, 90, 0.25);
+        color: var(--accent);
+        background: var(--accent-dim-2);
+      }
+
+      /* ─── Feature List ───────────────────────────────── */
+      .feature-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-top: 4px;
+      }
+
+      .feature-list li {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        font-size: 13px;
+        color: var(--text-mid);
+        line-height: 1.6;
+      }
+      .feature-list li::before {
+        content: "→";
+        color: var(--accent);
+        font-size: 12px;
+        margin-top: 2px;
+        flex-shrink: 0;
+      }
+      .feature-list strong {
+        color: var(--text);
+        font-weight: 500;
+      }
+
+      /* ─── Architecture ───────────────────────────────── */
+      .arch-block {
+        background: var(--bg-2);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 24px;
+        margin-top: 4px;
+      }
+
+      .arch-layers {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .arch-layer {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 10px 14px;
+        background: var(--bg-3);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        font-size: 11px;
+      }
+      .arch-layer__name {
+        color: var(--text);
+        font-weight: 500;
+        min-width: 80px;
+        letter-spacing: 0.04em;
+      }
+      .arch-layer__desc {
+        color: var(--text-muted);
+        flex: 1;
+        font-size: 10px;
+        letter-spacing: 0.03em;
+      }
+      .arch-layer__files {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      .file-chip {
+        font-size: 9px;
+        padding: 2px 7px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 2px;
+        color: var(--text-muted);
+        letter-spacing: 0.04em;
+      }
+
+      .arch-connector {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 12px;
+        color: var(--text-muted);
+        font-size: 10px;
+      }
+
+      /* ─── File Tree ──────────────────────────────────── */
+      .file-tree {
+        background: var(--bg-2);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 20px 24px;
+        font-size: 11px;
+        line-height: 2;
+        margin-top: 4px;
+      }
+      .file-tree .dir {
+        color: var(--text-mid);
+      }
+      .file-tree .file {
+        color: var(--text-muted);
+      }
+      .file-tree .file.hi {
+        color: var(--accent);
+      }
+      .file-tree .indent {
+        padding-left: 18px;
+        border-left: 1px solid var(--border);
+        margin-left: 6px;
+      }
+
+      /* ─── Perf Metrics Block ─────────────────────────── */
+      .perf-block {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-top: 4px;
+      }
+
+      .perf-metric {
+        background: var(--bg-2);
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        padding: 14px 16px;
+        position: relative;
+        overflow: hidden;
+      }
+      .perf-metric::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: var(--accent);
+        opacity: 0.4;
+      }
+      .perf-metric__value {
+        font-family: var(--display);
+        font-size: 28px;
+        font-weight: 700;
+        color: var(--accent);
+        letter-spacing: -0.03em;
+        line-height: 1;
+        margin-bottom: 4px;
+      }
+      .perf-metric__label {
+        font-size: 10px;
+        color: var(--text-muted);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      /* ─── Links ──────────────────────────────────────── */
+      .links-row {
+        display: flex;
+        gap: 12px;
+        margin-top: 4px;
+        flex-wrap: wrap;
+      }
+
+      .link-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-family: var(--font);
+        font-size: 12px;
+        padding: 10px 20px;
+        border-radius: 3px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        transition: all 0.2s var(--ease);
+        cursor: pointer;
+      }
+      .link-btn--primary {
+        background: var(--accent);
+        color: #0b0c0f;
+        border: 1px solid var(--accent);
+        font-weight: 500;
+      }
+      .link-btn--primary:hover {
+        background: transparent;
+        color: var(--accent);
+      }
+      .link-btn--secondary {
+        background: transparent;
+        color: var(--text-mid);
+        border: 1px solid var(--border-hi);
+      }
+      .link-btn--secondary:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      /* ─── Animations ─────────────────────────────────── */
+      @keyframes fade-up {
+        from {
+          opacity: 0;
+          transform: translateY(16px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes fade-in {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.35;
+        }
+      }
+
+      .anim-1 {
+        opacity: 0;
+        animation: fade-up 0.6s var(--ease-out) 0.35s forwards;
+      }
+      .anim-2 {
+        opacity: 0;
+        animation: fade-up 0.6s var(--ease-out) 0.45s forwards;
+      }
+      .anim-3 {
+        opacity: 0;
+        animation: fade-up 0.6s var(--ease-out) 0.55s forwards;
+      }
+      .anim-4 {
+        opacity: 0;
+        animation: fade-up 0.6s var(--ease-out) 0.65s forwards;
+      }
+
+      /* ─── Responsive ─────────────────────────────────── */
+      @media (max-width: 640px) {
+        .two-col {
+          grid-template-columns: 1fr;
+          gap: 16px;
+        }
+        .col-label {
+          padding-top: 0;
+        }
+        .perf-block {
+          grid-template-columns: 1fr 1fr;
+        }
+        .pg-mock__controls {
+          flex-wrap: wrap;
+        }
+      }
+    </style>
   </head>
   <body>
-    <div id="app"></div>
-    <script type="module" src="./main.js"></script>
+    <div class="page">
+      <!-- ─── Nav ─────────────────────────────────────── -->
+      <nav class="nav">
+        <a href="#" class="nav__back">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path
+              d="M9 2L4 7L9 12"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          Back to projects
+        </a>
+        <span class="nav__index">Project <span>04</span> / 04</span>
+      </nav>
+
+      <!-- ─── Header ───────────────────────────────────── -->
+      <header class="header">
+        <div class="header__eyebrow">
+          <span class="tag tag--project">Project</span>
+          <span class="tag tag--year">2025</span>
+          <span class="tag tag--perf">Performance</span>
+        </div>
+        <h1 class="header__title">Pulse<span class="accent">Grid</span></h1>
+        <p class="header__subtitle">
+          A high-throughput log viewer built around a from-scratch virtual list
+          engine — rendering 10,000 live entries with sub-millisecond frame
+          times, zero dependencies, pure vanilla JS.
+        </p>
+      </header>
+
+      <!-- ─── Hero Preview ─────────────────────────────── -->
+      <div class="hero-preview">
+        <div class="hero-preview__bar">
+          <div class="dot dot--red"></div>
+          <div class="dot dot--yellow"></div>
+          <div class="dot dot--green"></div>
+          <span class="hero-preview__url">pulsegrid.local</span>
+        </div>
+        <div class="hero-preview__body">
+          <div class="pg-mock">
+            <div class="pg-mock__wordmark">PulseGrid</div>
+
+            <!-- Stats strip -->
+            <div class="pg-mock__stats">
+              <div class="pg-mock__stat"><span>10,000</span>Total</div>
+              <div class="pg-mock__stat"><span>3,312</span>Filtered</div>
+              <div class="pg-mock__stat"><span>0.41 ms</span>Render</div>
+            </div>
+
+            <!-- Controls -->
+            <div class="pg-mock__controls">
+              <div class="pg-mock__input">search logs...</div>
+              <div class="pg-mock__select">ALL ▾</div>
+              <div class="pg-mock__select">NEWEST ▾</div>
+            </div>
+
+            <!-- Virtual table -->
+            <div class="pg-mock__table">
+              <div class="pg-mock__thead">
+                <div class="pg-mock__th w-lg">Time</div>
+                <div class="pg-mock__th w-sm">Type</div>
+                <div class="pg-mock__th w-md">Service</div>
+                <div class="pg-mock__th">Message</div>
+                <div class="pg-mock__th w-sm">Duration</div>
+                <div class="pg-mock__th w-sm">Status</div>
+              </div>
+              <div class="pg-mock__tbody">
+                <div class="pg-mock__row r-error">
+                  <div class="pg-mock__td t-time w-lg">10:42:31 AM</div>
+                  <div class="pg-mock__td t-error w-sm">ERROR</div>
+                  <div class="pg-mock__td w-md">payment-service</div>
+                  <div class="pg-mock__td">Database connection failed</div>
+                  <div class="pg-mock__td t-dur w-sm">1,840 ms</div>
+                  <div class="pg-mock__td t-fail w-sm">failure</div>
+                </div>
+
+                <div class="pg-mock__row r-info">
+                  <div class="pg-mock__td t-time w-lg">10:42:28 AM</div>
+                  <div class="pg-mock__td t-info w-sm">INFO</div>
+                  <div class="pg-mock__td w-md">auth-service</div>
+                  <div class="pg-mock__td">User login successful</div>
+                  <div class="pg-mock__td t-dur w-sm">112 ms</div>
+                  <div class="pg-mock__td t-ok w-sm">success</div>
+                </div>
+
+                <div class="pg-mock__row r-warn">
+                  <div class="pg-mock__td t-time w-lg">10:42:25 AM</div>
+                  <div class="pg-mock__td t-warn w-sm">WARN</div>
+                  <div class="pg-mock__td w-md">api-gateway</div>
+                  <div class="pg-mock__td">Slow response detected</div>
+                  <div class="pg-mock__td t-dur w-sm">988 ms</div>
+                  <div class="pg-mock__td t-fail w-sm">failure</div>
+                </div>
+
+                <div class="pg-mock__row r-info">
+                  <div class="pg-mock__td t-time w-lg">10:42:21 AM</div>
+                  <div class="pg-mock__td t-info w-sm">INFO</div>
+                  <div class="pg-mock__td w-md">user-service</div>
+                  <div class="pg-mock__td">Data fetched successfully</div>
+                  <div class="pg-mock__td t-dur w-sm">74 ms</div>
+                  <div class="pg-mock__td t-ok w-sm">success</div>
+                </div>
+
+                <div class="pg-mock__row r-error">
+                  <div class="pg-mock__td t-time w-lg">10:42:18 AM</div>
+                  <div class="pg-mock__td t-error w-sm">ERROR</div>
+                  <div class="pg-mock__td w-md">notification-service</div>
+                  <div class="pg-mock__td">Unhandled exception occurred</div>
+                  <div class="pg-mock__td t-dur w-sm">1,993 ms</div>
+                  <div class="pg-mock__td t-fail w-sm">failure</div>
+                </div>
+
+                <div class="pg-mock__row r-warn">
+                  <div class="pg-mock__td t-time w-lg">10:42:14 AM</div>
+                  <div class="pg-mock__td t-warn w-sm">WARN</div>
+                  <div class="pg-mock__td w-md">auth-service</div>
+                  <div class="pg-mock__td">Deprecated API usage</div>
+                  <div class="pg-mock__td t-dur w-sm">204 ms</div>
+                  <div class="pg-mock__td t-ok w-sm">success</div>
+                </div>
+              </div>
+              <div class="pg-mock__vscroll">
+                ↓ virtualised — 9,994 rows offscreen
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── Overview ──────────────────────────────────── -->
+      <div class="section-divider"></div>
+
+      <div class="two-col anim-1">
+        <div class="col-label">Overview</div>
+        <div class="col-content">
+          <p>
+            PulseGrid is a
+            <strong>performance-first log viewer</strong> designed to
+            stress-test the DOM. It generates and renders a dataset of 10,000
+            log entries in real time, applying search, filter, and sort entirely
+            in-memory — with no reflows, no framework, no virtual DOM.
+          </p>
+          <p>
+            The centrepiece is a
+            <strong>hand-rolled virtual list engine</strong> that maintains a
+            fixed pool of DOM nodes and repositions them with
+            <code>transform: translateY</code>
+            on each scroll frame — keeping GPU-composited rendering and
+            eliminating layout thrash entirely.
+          </p>
+        </div>
+      </div>
+
+      <div class="section-divider"></div>
+
+      <!-- ─── Performance Numbers ───────────────────────── -->
+      <div class="two-col anim-1">
+        <div class="col-label">Numbers</div>
+        <div class="col-content">
+          <div class="perf-block">
+            <div class="perf-metric">
+              <div class="perf-metric__value">10k</div>
+              <div class="perf-metric__label">Entries in dataset</div>
+            </div>
+            <div class="perf-metric">
+              <div class="perf-metric__value">&lt;1ms</div>
+              <div class="perf-metric__label">Avg. render time</div>
+            </div>
+            <div class="perf-metric">
+              <div class="perf-metric__value">~14</div>
+              <div class="perf-metric__label">DOM nodes alive</div>
+            </div>
+            <div class="perf-metric">
+              <div class="perf-metric__value">rAF</div>
+              <div class="perf-metric__label">
+                Scroll via requestAnimationFrame
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-divider"></div>
+
+      <!-- ─── Stack ─────────────────────────────────────── -->
+      <div class="two-col anim-2">
+        <div class="col-label">Stack</div>
+        <div class="col-content">
+          <div class="tech-stack">
+            <span class="tech-pill core">Vanilla JS (ES Modules)</span>
+            <span class="tech-pill core">Virtual List Engine</span>
+            <span class="tech-pill">requestAnimationFrame</span>
+            <span class="tech-pill">Memoized Filter/Sort</span>
+            <span class="tech-pill">Debounced Search</span>
+            <span class="tech-pill">DOM Node Pool</span>
+            <span class="tech-pill">CSS Transform Positioning</span>
+            <span class="tech-pill">DM Mono + Syne</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-divider"></div>
+
+      <!-- ─── Features ──────────────────────────────────── -->
+      <div class="two-col anim-2">
+        <div class="col-label">Features</div>
+        <div class="col-content">
+          <ul class="feature-list">
+            <li>
+              <span
+                ><strong>Virtual list engine</strong> —
+                <code>VirtualList.js</code> creates a fixed node pool sized to
+                the viewport; items are recycled via in-place
+                <code>updateItem</code> calls, never destroyed or re-created
+                mid-scroll</span
+              >
+            </li>
+            <li>
+              <span
+                ><strong>rAF-gated scroll handler</strong> — scroll events are
+                batched through <code>requestAnimationFrame</code>, preventing
+                multiple renders per frame and keeping scroll perfectly smooth
+                at 60fps</span
+              >
+            </li>
+            <li>
+              <span
+                ><strong>Memoized data pipeline</strong> —
+                <code>processData</code> wraps filter + sort in a custom
+                <code>memoize</code> that short-circuits on identical argument
+                references, avoiding redundant work on unchanged state</span
+              >
+            </li>
+            <li>
+              <span
+                ><strong>Debounced search</strong> — input fires
+                <code>debounce(fn, 300)</code>, batching rapid keystrokes into a
+                single pipeline pass rather than re-filtering on every
+                character</span
+              >
+            </li>
+            <li>
+              <span
+                ><strong>Log-level colouring</strong> — <code>INFO</code>,
+                <code>WARN</code>, and <code>ERROR</code> rows are coloured via
+                <code>data-type</code> attributes stamped by
+                <code>updateItem</code>, keeping all visual logic in CSS</span
+              >
+            </li>
+            <li>
+              <span
+                ><strong>Virtual table</strong> —
+                <code>VirtualTable.js</code> layers a sticky sortable header
+                over the virtual body, with horizontal scroll sync between
+                header and body via a single scroll listener</span
+              >
+            </li>
+            <li>
+              <span
+                ><strong>Live stats panel</strong> —
+                <code>onRender</code> callback surfaces total count, filtered
+                count, and exact render time in milliseconds after every
+                frame</span
+              >
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="section-divider"></div>
+
+      <!-- ─── Architecture ──────────────────────────────── -->
+      <div class="two-col anim-3">
+        <div class="col-label">Architecture</div>
+        <div class="col-content">
+          <div class="arch-block">
+            <div class="arch-layers">
+              <div class="arch-layer">
+                <span class="arch-layer__name">UI Layer</span>
+                <span class="arch-layer__desc"
+                  >Component functions, no framework</span
+                >
+                <div class="arch-layer__files">
+                  <span class="file-chip">StatsPanel.js</span>
+                  <span class="file-chip">SearchBar.js</span>
+                  <span class="file-chip">VirtualTable.js</span>
+                </div>
+              </div>
+
+              <div class="arch-connector">↓ onRender / setData</div>
+
+              <div class="arch-layer">
+                <span class="arch-layer__name">Core</span>
+                <span class="arch-layer__desc"
+                  >Virtual list engine — DOM pool + rAF scroll</span
+                >
+                <div class="arch-layer__files">
+                  <span class="file-chip">VirtualList.js</span>
+                </div>
+              </div>
+
+              <div class="arch-connector">↓ processData(data, state)</div>
+
+              <div class="arch-layer">
+                <span class="arch-layer__name">Utils</span>
+                <span class="arch-layer__desc"
+                  >Memoized pipeline, debounce, data generator</span
+                >
+                <div class="arch-layer__files">
+                  <span class="file-chip">dataProcessor.js</span>
+                  <span class="file-chip">dataGenerator.js</span>
+                  <span class="file-chip">memoize.js</span>
+                  <span class="file-chip">debounce.js</span>
+                </div>
+              </div>
+
+              <div class="arch-connector">↓ styles</div>
+
+              <div class="arch-layer">
+                <span class="arch-layer__name">Styles</span>
+                <span class="arch-layer__desc"
+                  >Dark editorial system, log-level CSS colouring</span
+                >
+                <div class="arch-layer__files">
+                  <span class="file-chip">base.css</span>
+                  <span class="file-chip">app.css</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-divider"></div>
+
+      <!-- ─── File Structure ────────────────────────────── -->
+      <div class="two-col anim-3">
+        <div class="col-label">Structure</div>
+        <div class="col-content">
+          <div class="file-tree">
+            <div class="dir">project-4-pulsegrid/</div>
+            <div class="indent">
+              <div class="dir">src/</div>
+              <div class="indent">
+                <div class="file hi">index.html</div>
+                <div class="file hi">main.js</div>
+                <div class="dir">core/</div>
+                <div class="indent">
+                  <div class="file hi">VirtualList.js</div>
+                </div>
+                <div class="dir">ui/</div>
+                <div class="indent">
+                  <div class="dir">components/</div>
+                  <div class="indent">
+                    <div class="file hi">VirtualTable.js</div>
+                    <div class="file hi">StatsPanel.js</div>
+                    <div class="file">SearchBar.js</div>
+                  </div>
+                </div>
+                <div class="dir">utils/</div>
+                <div class="indent">
+                  <div class="file hi">dataProcessor.js</div>
+                  <div class="file">dataGenerator.js</div>
+                  <div class="file">memoize.js</div>
+                  <div class="file">debounce.js</div>
+                </div>
+                <div class="dir">styles/</div>
+                <div class="indent">
+                  <div class="file">base.css</div>
+                  <div class="file">app.css</div>
+                </div>
+              </div>
+              <div class="file">README.md</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-divider"></div>
+
+      <!-- ─── Links ─────────────────────────────────────── -->
+      <div class="two-col anim-4">
+        <div class="col-label">Links</div>
+        <div class="col-content">
+          <div class="links-row">
+            <a href="./demo/index.html" class="link-btn link-btn--primary">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                <path
+                  d="M2 7H12M8 3L12 7L8 11"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              Live Demo
+            </a>
+            <a
+              href="https://github.com/mariuszanou/pulse-grid"
+              target="_blank"
+              class="link-btn link-btn--secondary"
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+              >
+                <path
+                  d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"
+                />
+              </svg>
+              GitHub
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
   </body>
 </html>

@@ -1,9 +1,9 @@
-import VirtualList from "./core/VirtualList.js";
-import { generateDataset } from "./utils/dataGenerator.js";
-import { processData } from "./utils/dataProcessor.js";
-import { createControls } from "./ui/components/SearchBar.js";
-import { createStatsPanel } from "./ui/components/StatsPanel.js";
-import { createVirtualTable } from "./ui/components/VirtualTable.js";
+import VirtualList from "../core/VirtualList.js";
+import { generateDataset } from "../utils/dataGenerator.js";
+import { processData } from "../utils/dataProcessor.js";
+import { createControls } from "../ui/components/SearchBar.js";
+import { createStatsPanel } from "../ui/components/StatsPanel.js";
+import { createVirtualTable } from "../ui/components/VirtualTable.js";
 
 const root = document.getElementById("app");
 
@@ -32,8 +32,6 @@ root.appendChild(controls);
 /* -------- List -------- */
 
 const listContainer = document.createElement("div");
-listContainer.style.height = "500px";
-listContainer.style.border = "1px solid #ccc";
 
 root.appendChild(listContainer);
 
@@ -84,22 +82,51 @@ const columns = [
   { key: "status", label: "Status", width: 100 },
 ];
 
+let sortState = {
+  key: null,
+  direction: "asc",
+};
+
 const table = createVirtualTable({
   container: tableContainer,
   columns,
   data: [],
+  onSortChange: (nextSort) => {
+    sortState = nextSort;
+    update();
+  },
 });
 
 /* -------- Update Flow -------- */
 
 let currentFilteredCount = data.length;
 
-function update() {
-  const processed = processData(data, controlsState);
+table.onRender(({ renderTime }) => {
+  statsPanel.update({
+    total: data.length,
+    filtered: currentFilteredCount,
+    renderTime,
+  });
+});
 
+function update() {
+  let processed = processData(data, controlsState);
+
+  if (sortState.key) {
+    processed = [...processed].sort((a, b) => {
+      const valA = a[sortState.key];
+      const valB = b[sortState.key];
+
+      if (valA < valB) return sortState.direction === "asc" ? -1 : 1;
+      if (valA > valB) return sortState.direction === "asc" ? 1 : -1;
+      return 0;
+    });
+  }
+
+  /* 🔥 MUST happen before setData */
   currentFilteredCount = processed.length;
 
-  list.setData(processed);
+  table.setData(processed);
 }
 
 /* -------- Init -------- */
